@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Node Session</title>
+<link rel="stylesheet" href="f1.css">
+</head>
+
+<body>
+ <!-- <style>
+    body {
+      margin: 0;
+      background: black;
+      overflow: hidden;
+    }
+
+    #matrix {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    .scan-bar {
+      position: absolute;
+      top: 50%;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(to right, transparent, lime, transparent);
+      animation: scan 2.2s linear infinite, flicker 0.15s infinite alternate;
+      box-shadow: 0 0 8px lime;
+      z-index: 1;
+    }
+
+    @keyframes scan {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(100%); }
+    }
+
+    @keyframes flicker {
+      from { opacity: 0.8; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <div class="scan-bar"></div>
+
+  <script>
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+
+    // Fullscreen canvas
+    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth;
+
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+
+    // Array of drops, one per column
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function draw() {
+      // Black background with slight opacity for trail effect
+      ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#0F0"; // Green text
+      ctx.font = fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters.charAt(Math.floor(Math.random() * letters.length));
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        // Reset drop randomly after it goes off screen
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    setInterval(draw, 33);
+
+    // Resize handler
+    window.addEventListener("resize", () => {
+      canvas.height = window.innerHeight;
+      canvas.width = window.innerWidth;
+    });
+  </script> -->
+<div id="container">
+   
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Node Session</title>
+<link rel="stylesheet" href="f1.css">
+</head>
+
+<body>
+
+<div id="container">
+    <div id="header">🔴 SECURE NODE SESSION</div>
+
+    <div id="topBar">
+        <span id="ip"></span>
+        <span id="time"></span>
+        <span id="device"></span>
+    </div>
+
+    <!-- Visual-only camera style box (no real access) -->
+    <div id="cameraBox">
+        <div id="cameraText">SYSTEAM SCANING</div>
+        <div id="cameraPreview">
+            <div id="faceBox"></div>
+        </div>
+    </div>
+
+    <div id="terminal"></div>
+
+    <div id="barBox">
+        <div id="bar"></div>
+    </div>
+
+    <div id="status">0%</div>
+
+<div id="final">
+    <h1>FAAAAAAAAH</h1>
+    <p>This was a prank — nothing was accessed.</p>
+    
+</div>
+
+<script src="f.js"></script>
+</body>
+</html>

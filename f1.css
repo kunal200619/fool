@@ -1,0 +1,141 @@
+body {
+    margin: 0;
+    background: black;
+    color: #00ff00;
+    font-family: monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Container */
+#container {
+    width: 95%;
+    max-width: 680px;
+}
+
+/* Header */
+#header {
+    color: red;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+}
+
+/* Top bar */
+#topBar {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+}
+
+/* Camera (visual only) */
+#cameraBox { margin-top: 10px; }
+
+#cameraPreview {
+    height: 150px;
+    border: 1px solid rgb(0, 217, 255);
+    position: relative;
+    background: radial-gradient(circle, #111 20%, #000 100%);
+    overflow: hidden;
+}
+
+/* Scan line */
+#cameraPreview::after {
+    content: "";
+    position: absolute;
+    width: 300%;
+    height: 2px;
+    background: #0f0;
+   .scan-bar {
+  width: 100%;
+  height: 4px;
+  background: letter-spacing(to right, transparent, lime, transparent);
+  animation: scan 2.2s linear infinite;
+}
+
+@keyframes scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+}
+
+@keyframes scan {
+    0% { top: 0; }
+    100% { top: 100%; }
+}
+
+/* Moving box */
+#faceBox {
+    position: absolute;
+    width: 70px;
+    height: 70px;
+    border: 2px solid red;
+    animation: moveFace 1s infinite;
+}
+
+@keyframes moveFace {
+    0% { top: 10px; left: 20px; right: 100px;}
+    50% { top: 50px; left: 140px; right: 60px;}
+    100% { top: 20px; left: 240px; right: inherit;}
+}
+
+/* Terminal */
+#terminal {
+    margin-top: 10px;
+    min-height: 180px;
+    white-space: pre-line;
+    font-size: 13px;
+}
+
+/* Progress */
+#barBox {
+    height: 15px;
+    border: 1px solid red;
+    margin-top: 10px;
+}
+#bar {
+    height: 100%;
+    width: 0%;
+    background: red;
+}
+
+/* Status + hint */
+#status { margin-top: 5px; }
+#hint {
+    margin-top: 6px;
+    font-size: 11px;
+    opacity: 0.7;
+}
+
+/* Final */
+#final {
+    display: none;
+    text-align: center;
+}
+
+/* Effects */
+body.flicker { animation: flicker 0.2s infinite; }
+body.glitch { animation: glitch 0.15s infinite; }
+
+@keyframes flicker {
+    0% { opacity: 1; }
+    50% { opacity: 0.75; }
+    100% { opacity: 1; }
+}
+
+@keyframes glitch {
+    0% { transform: translate(1px,-1px); }
+    50% { transform: translate(-2px,2px); }
+    100% { transform: translate(1px,2px); }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    #terminal { font-size: 12px; }
+}
