@@ -8,6 +8,7 @@ const ipEl = document.getElementById("ip");
 const timeEl = document.getElementById("time");
 const deviceEl = document.getElementById("device");
 const startBtn = document.getElementById("startBtn");
+const loader = document.getElementById("loader");
 const final = document.getElementById("final");
 const body = document.body;
 
@@ -34,15 +35,15 @@ function goFullScreen() {
 function speak(text) {
     const msg = new SpeechSynthesisUtterance(text);
     msg.rate = 0.9;
-    msg.pitch = 0.7;
-    msg.volume = 1;
+    msg.pitch = 0.5;
+    msg.volume = 2;
     speechSynthesis.speak(msg);
 }
 
 // ==========================
 // VIBRATION
 // ==========================
-function vibrate(pattern = [50]) {
+function vibrate(pattern = [80]) {
     if (navigator.vibrate) navigator.vibrate(pattern);
 }
 
@@ -59,7 +60,6 @@ setInterval(() => {
 // ==========================
 function detectDevice() {
     const ua = navigator.userAgent;
-    if (/mobile/i.test(ua)) return "Mobile";
     if (/android/i.test(ua)) return "Android";
     if (/iPhone/i.test(ua)) return "iPhone";
     return "Desktop";
@@ -69,17 +69,17 @@ deviceEl.innerText = "Device: " + detectDevice();
 // ==========================
 // FAKE IP
 // ==========================
-function generateIP() {
-    return `${rand(10,255)}.${rand(0,255)}.${rand(0,255)}.${rand(0,255)}`;
-}
-function rand(min, max) {
-    return Math.floor(Math.random() * (max - min) + min);
-}
+// function generateIP() {
+//     return `${rand(10,255)}.${rand(0,255)}.${rand(0,255)}.${rand(0,255)}`;
+// }
+// function rand(min, max) {
+//     return Math.floor(Math.random() * (max - min) + min);
+// }
 
 // ==========================
 // TYPING EFFECT
 // ==========================
-function typeText(text, speed = 25) {
+function typeText(text, speed = 50) {
     return new Promise(resolve => {
         let i = 0;
         function typing() {
@@ -119,14 +119,15 @@ function loadProgress() {
             bar.style.width = p + "%";
             status.innerText = p + "%";
 
-            if (p % 10 === 0) vibrate([50, 50, 100]);
+            if (p % 15 === 0) vibrate([50, 50, 100]);
 
             if (p < 100) {
                 p++;
-                setTimeout(load, 50);
+                setTimeout(load, 100);
             } else {
                 resolve();
             }
+        load.style.display = "none";
         }
         load();
     });
@@ -147,13 +148,22 @@ async function startSystem() {
     running = true;
     startBtn.style.display = "none";
 
+    // SHOW LOADER
+    loader.style.display = "flex";
+
+    // fake delay (loader visible)
+    await new Promise(resolve => setTimeout(resolve, 4000));
+
+    // HIDE LOADER
+    loader.style.display = "none";
+
+    // CONTINUE ORIGINAL CODE
     goFullScreen();
     startEffects();
 
     speak("Initializing secure node");
     vibrate([200, 100, 200]);
 
-    // fake IP update
     setInterval(() => {
         ipEl.innerText = "IP: " + generateIP();
     }, 1500);
@@ -166,7 +176,12 @@ async function startSystem() {
     await typeText("Access granted ✔");
 
     speak("Access granted");
-
+    speak("whatsapp chat and photo's copy");
+    speak("Facebook chat and photo's copy");
+    speak("Email password cracked, Email Access granted");
+    speak("Bank details, pin number, account number copy");
+    speak("All photo's copied");
+    speak("All data sending to Dark web and Tor browsers");
     await crackPasswords();
 
     await typeText("Tracking location...");
@@ -175,20 +190,22 @@ async function startSystem() {
     await typeText("System takeover in progress...");
 
     speak("System under control");
+    speak("Good bye");
+    speak("it's just a frank Don't worrie your system and all privet detailes are safe");
+    speak("If you like it then share with your friend");
+    speak("just press back or home option to exit from it");
+    speak("If you access from desktop then press ESC button on key board");
 
     await loadProgress();
 
     await typeText(">>> SYSTEM FULLY CONTROLLED <<<");
 
-    speak("Process completed");
 
-    // END
     running = false;
     window.onbeforeunload = null;
 
     final.style.display = "block";
 }
-
 // ==========================
 // START BUTTON
 // ==========================
