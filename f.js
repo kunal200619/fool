@@ -1,374 +1,195 @@
+// ==========================
+// ELEMENTS
+// ==========================
 const terminal = document.getElementById("terminal");
 const bar = document.getElementById("bar");
-const statusText = document.getElementById("status");
+const status = document.getElementById("status");
+const ipEl = document.getElementById("ip");
+const timeEl = document.getElementById("time");
+const deviceEl = document.getElementById("device");
+const startBtn = document.getElementById("startBtn");
+const final = document.getElementById("final");
+const body = document.body;
 
-const ipText = document.getElementById("ip");
-const timeText = document.getElementById("time");
-const deviceText = document.getElementById("device");
+// ==========================
+// PREVENT EXIT
+// ==========================
+let running = false;
 
-let percent = 0;
-let finished = false;
-
-/* Start */
-window.onload = () => {
-    updateTopBar();
-    typeLines();
-    randomLogs();
-    bindQuickExit();
-    ambientBeep();
+window.onbeforeunload = function () {
+    if (running) return "System is running!";
 };
 
-/* Top bar */
-function updateTopBar() {
-    setInterval(() => {
-        ipText.innerText =
-            "IP: " + rand(100,255)+"."+rand(0,255)+"."+rand(0,255)+"."+rand(0,255);
-        timeText.innerText = new Date().toLocaleTimeString();
-        deviceText.innerText = navigator.platform || "device";
-    }, 2000);
+// ==========================
+// FULLSCREEN LOCK
+// ==========================
+function goFullScreen() {
+    const el = document.documentElement;
+    if (el.requestFullscreen) el.requestFullscreen();
 }
 
-/* Random */
-function rand(min,max){
-    return Math.floor(Math.random()*(max-min)+min);
+// ==========================
+// VOICE
+// ==========================
+function speak(text) {
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.rate = 0.9;
+    msg.pitch = 0.7;
+    msg.volume = 1;
+    speechSynthesis.speak(msg);
 }
 
-/* Logs (sci-fi themed) */
-const lines = [
-"[INIT] Mission control boot sequence...",
-"[NODE] Quantum relay engaged",
-"[CRYPTO] Secure handshake verified",
-"[SCAN] Running integrity diagnostics...",
-"[AI] Predictive model calibration...",
-"[INDEX] Star chart indexing...",
-"[INDEX] Communication logs simulation...",
-"[WARN] Elevated cosmic activity detected",
-"[UPLOAD] Preparing test payload..."
-];
+// ==========================
+// VIBRATION
+// ==========================
+function vibrate(pattern = [50]) {
+    if (navigator.vibrate) navigator.vibrate(pattern);
+}
 
-const extraLogs = [
-"[AI] Heuristic model updating...",
-"[SYNC] Signal stream stabilized",
-"[TRACE] Non-identifying telemetry only",
-"[SEC] Sandbox isolation active",
-"[PROC] Background tasks queued",
-"[NET] Throughput optimized...",
-"[ENGINE] Thruster calibration check...",
-"[SENSOR] Deep space scan in progress...",
-"[COMM] Uplink channel verified..."
-];
+// ==========================
+// TIME
+// ==========================
+setInterval(() => {
+    const now = new Date();
+    timeEl.innerText = now.toLocaleTimeString();
+}, 1000);
 
-/* Typing */
-function typeLines() {
-    let i = 0;
-    function next() {
-        if (i < lines.length) {
-            terminal.innerText += lines[i] + "\n";
-            i++;
-            setTimeout(next, 1000);
-        } else {
-            startLoading();
+// ==========================
+// DEVICE INFO
+// ==========================
+function detectDevice() {
+    const ua = navigator.userAgent;
+    if (/mobile/i.test(ua)) return "Mobile";
+    if (/android/i.test(ua)) return "Android";
+    if (/iPhone/i.test(ua)) return "iPhone";
+    return "Desktop";
+}
+deviceEl.innerText = "Device: " + detectDevice();
+
+// ==========================
+// FAKE IP
+// ==========================
+function generateIP() {
+    return `${rand(10,255)}.${rand(0,255)}.${rand(0,255)}.${rand(0,255)}`;
+}
+function rand(min, max) {
+    return Math.floor(Math.random() * (max - min) + min);
+}
+
+// ==========================
+// TYPING EFFECT
+// ==========================
+function typeText(text, speed = 25) {
+    return new Promise(resolve => {
+        let i = 0;
+        function typing() {
+            if (i < text.length) {
+                terminal.innerHTML += text.charAt(i);
+                vibrate(5);
+                i++;
+                setTimeout(typing, speed);
+            } else {
+                terminal.innerHTML += "\n";
+                resolve();
+            }
         }
-    }
-    next();
-}
-
-/* Random logs */
-function randomLogs() {
-    const t = setInterval(() => {
-        if (finished) return clearInterval(t);
-        terminal.innerText += "\n" + extraLogs[rand(0, extraLogs.length)];
-        terminal.scrollTop = terminal.scrollHeight;
-    }, rand(2500,5000));
-}
-
-/* Slow loader with suspense */
-function startLoading() {
-    function load() {
-        percent += rand(1,2); // very slow
-        if (percent > 100) percent = 100;
-
-        bar.style.width = percent + "%";
-        statusText.innerText = percent + "% | Processing...";
-
-        if (percent > 70) document.body.classList.add("flicker");
-        if (percent > 90) document.body.classList.add("glitch");
-
-        if (percent >= 99 && percent < 100) {
-            percent = 99;
-            statusText.innerText = "99% | FINALIZING...";
-            setTimeout(() => {
-                percent = 100;
-                bar.style.width = "100%";
-                statusText.innerText = "100% COMPLETE";
-                finalSequence();
-            }, 6000); // suspense pause
-            return;
-        }
-
-        if (percent < 99) {
-            setTimeout(load, rand(350,800));
-        }
-    }
-    load();
-}
-
-/* Ambient beep (subtle) */
-function ambientBeep() {
-    try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        setInterval(() => {
-            if (finished) return;
-            const o = ctx.createOscillator();
-            const g = ctx.createGain();
-            o.type = "sine";
-            o.frequency.value = rand(600, 1200);
-            g.gain.value = 0.02;
-            o.connect(g).connect(ctx.destination);
-            o.start();
-            setTimeout(()=>o.stop(), 80);
-        }, 1800);
-    } catch(e) {}
-}
-
-/* Voice announcements */
-function playVoice(message) {
-    const utterance = new SpeechSynthesisUtterance(message);
-    utterance.rate = 1.1;
-    utterance.pitch = 1;
-    speechSynthesis.speak(utterance);
-}
-
-/* Vibration */
-function vibratePattern() {const terminal = document.getElementById("terminal");
-const bar = document.getElementById("bar");
-const statusText = document.getElementById("status");
-
-const ipText = document.getElementById("ip");
-const timeText = document.getElementById("time");
-const deviceText = document.getElementById("device");
-
-let percent = 0;
-let finished = false;
-
-/* Start simulation when button is clicked */
-window.onload = () => {
-    const startBtn = document.getElementById("startBtn");
-    startBtn.addEventListener("click", () => {
-        startBtn.style.display = "none"; // hide button
-        startSimulation();
+        typing();
     });
-};
-
-function startSimulation() {
-    updateTopBar();
-    typeLines();
-    randomLogs();
-    bindQuickExit();
-    ambientBeep();
 }
 
-/* Top bar */
-function updateTopBar() {
+// ==========================
+// PASSWORD CRACK
+// ==========================
+async function crackPasswords() {
+    const list = ["admin123", "root", "pass@123", "letmein", "hunter2", "secureKey"];
+    for (let p of list) {
+        await typeText("> Trying: " + p, 15);
+    }
+    await typeText("✔ PASSWORD CRACKED");
+    speak("Password cracked");
+}
+
+// ==========================
+// PROGRESS BAR
+// ==========================
+function loadProgress() {
+    return new Promise(resolve => {
+        let p = 0;
+        function load() {
+            bar.style.width = p + "%";
+            status.innerText = p + "%";
+
+            if (p % 10 === 0) vibrate([50, 50, 100]);
+
+            if (p < 100) {
+                p++;
+                setTimeout(load, 50);
+            } else {
+                resolve();
+            }
+        }
+        load();
+    });
+}
+
+// ==========================
+// EFFECTS
+// ==========================
+function startEffects() {
+    setInterval(() => body.classList.toggle("glitch"), 200);
+    setInterval(() => body.classList.toggle("flicker"), 300);
+}
+
+// ==========================
+// MAIN SEQUENCE
+// ==========================
+async function startSystem() {
+    running = true;
+    startBtn.style.display = "none";
+
+    goFullScreen();
+    startEffects();
+
+    speak("Initializing secure node");
+    vibrate([200, 100, 200]);
+
+    // fake IP update
     setInterval(() => {
-        ipText.innerText =
-            "IP: " + rand(100,255)+"."+rand(0,255)+"."+rand(0,255)+"."+rand(0,255);
-        timeText.innerText = new Date().toLocaleTimeString();
-        deviceText.innerText = navigator.platform || "device";
-    }, 2000);
-}
-
-/* Random */
-function rand(min,max){
-    return Math.floor(Math.random()*(max-min)+min);
-}
-
-/* Logs (sci-fi themed) */
-const lines = [
-"[INIT] Mission control boot sequence...",
-"[NODE] Quantum relay engaged",
-"[CRYPTO] Secure handshake verified",
-"[SCAN] Whats App chat and photo copied...",
-"[AI] Predictive model calibration...",
-"[INDEX] Star chart indexing...",
-"[INDEX] Communication logs simulation...",
-"[SCAN]] Online payment and Bank details",
-"[UPLOAD] Preparing test payload..."
-];
-
-const extraLogs = [
-"[AI] Heuristic model updating...",
-"[SYNC] Signal stream stabilized",
-"[TRACE] Non-identifying telemetry only",
-"[SEC] Message check",
-"[PROC] Background tasks queued",
-"[NET] Throughput optimized...",
-"[ENGINE] Thruster calibration check...",
-"[SENSOR] Deep space scan in progress...",
-"[SENDING] ALL COPIED DETAIL SENDING..."
-];
-
-/* Typing */
-function typeLines() {
-    let i = 0;
-    function next() {
-        if (i < lines.length) {
-            terminal.innerText += lines[i] + "\n";
-            i++;
-            setTimeout(next, 1000);
-        } else {
-            startLoading();
-        }
-    }
-    next();
-}
-
-/* Random logs */
-function randomLogs() {
-    const t = setInterval(() => {
-        if (finished) return clearInterval(t);
-        terminal.innerText += "\n" + extraLogs[rand(0, extraLogs.length)];
-        terminal.scrollTop = terminal.scrollHeight;
-    }, rand(2500,5000));
-}
-
-/* Slow loader with suspense */
-function startLoading() {
-    function load() {
-        percent += rand(1,2);
-        if (percent > 100) percent = 100;
-
-        bar.style.width = percent + "%";
-        statusText.innerText = percent + "% | Processing...";
-
-        if (percent > 70) document.body.classList.add("flicker");
-        if (percent > 90) document.body.classList.add("glitch");
-
-        if (percent >= 99 && percent < 100) {
-            percent = 99;
-            statusText.innerText = "99% | FINALIZING...";
-            setTimeout(() => {
-                percent = 100;
-                bar.style.width = "100%";
-                statusText.innerText = "100% COMPLETE";
-                finalSequence();
-            }, 6000);
-            return;
-        }
-
-        if (percent < 99) {
-            setTimeout(load, rand(350,800));
-        }
-    }
-    load();
-}
-
-/* Ambient beep */
-function ambientBeep() {
-    try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        setInterval(() => {
-            if (finished) return;
-            const o = ctx.createOscillator();
-            const g = ctx.createGain();
-            o.type = "sine";
-            o.frequency.value = rand(600, 1200);
-            g.gain.value = 0.02;
-            o.connect(g).connect(ctx.destination);
-            o.start();
-            setTimeout(()=>o.stop(), 80);
-        }, 1800);
-    } catch(e) {}
-}
-
-/* Voice announcements */
-function playVoice(message) {
-    const utterance = new SpeechSynthesisUtterance(message);
-    utterance.rate = 5.5;
-    utterance.pitch = 10;
-    speechSynthesis.speak(utterance);
-}
-
-/* Vibration */
-function vibratePattern() {
-    if (navigator.vibrate) {
-        navigator.vibrate([300, 150, 300]);
-    }
-}
-
-/* Final */
-function finalSequence() {
-    setTimeout(() => {
-        terminal.innerText += "\n[FINAL] Mission simulation complete.";
-        playVoice("Mission simulation complete.");
-        vibratePattern();
+        ipEl.innerText = "IP: " + generateIP();
     }, 1500);
 
-    setTimeout(() => {
-        terminal.innerText += "\n[NOTE] All systems stable. No real data accessed.";
-        playVoice("All systems stable. No real data accessed.");
-    }, 3000);
+    await typeText("Initializing secure node...");
+    await typeText("Connecting to remote server...");
+    await typeText("Establishing encrypted tunnel...");
+    await typeText("Bypassing firewall...");
+    await typeText("Injecting exploit...");
+    await typeText("Access granted ✔");
 
-    setTimeout(() => {
-        exitPrank();
-    }, 5000);
+    speak("Access granted");
+
+    await crackPasswords();
+
+    await typeText("Tracking location...");
+    await typeText("Downloading data packets...");
+    await typeText("Injecting surveillance module...");
+    await typeText("System takeover in progress...");
+
+    speak("System under control");
+
+    await loadProgress();
+
+    await typeText(">>> SYSTEM FULLY CONTROLLED <<<");
+
+    speak("Process completed");
+
+    // END
+    running = false;
+    window.onbeforeunload = null;
+
+    final.style.display = "block";
 }
 
-/* Quick exit */
-function bindQuickExit() {
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") exitPrank();
-    });
-    document.addEventListener("click", () => {
-        exitPrank();
-    }, { once: true });
-}
-
-/* Exit */
-function exitPrank() {
-    if (finished) return;
-    finished = true;
-    document.getElementById("container").style.display = "none";
-    document.getElementById("final").style.display = "block";
-}
-
-    if (navigator.vibrate) {
-        navigator.vibrate([300, 150, 300]);
-    }
-}
-
-/* Final */
-function finalSequence() {
-    setTimeout(() => {
-        terminal.innerText += "\n[FINAL] Mission simulation complete.";
-        playVoice("Mission simulation complete.");
-        vibratePattern();
-    }, 1500);
-
-    setTimeout(() => {
-        terminal.innerText += "\n[NOTE] All systems stable. No real data accessed.";
-        playVoice("All systems stable. No real data accessed.");
-    }, 3000);
-
-    setTimeout(() => {
-        exitPrank();
-    }, 5000);
-}
-
-/* Quick exit */
-function bindQuickExit() {
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") exitPrank();
-    });
-    document.addEventListener("click", () => {
-        exitPrank();
-    }, { once: true });
-}
-
-/* Exit */
-function exitPrank() {
-    if (finished) return;
-    finished = true;
-    document.getElementById("container").style.display = "none";
-    document.getElementById("final").style.display = "block";
-}
+// ==========================
+// START BUTTON
+// ==========================
+startBtn.addEventListener("click", startSystem);
