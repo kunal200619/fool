@@ -13,6 +13,8 @@ body {
 #container {
     width: 95%;
     max-width: 680px;
+    width: 200px;
+    margin: auto;
 }
 
 /* Header */
@@ -117,10 +119,11 @@ body {
 #final {
     display: none;
     text-align: center;
+    height: 10%;
 }
 
 /* Effects */
-body.flicker { animation: flicker 0.2s infinite; }
+body.flicker { animation: flicker 0.20s infinite; }
 body.glitch { animation: glitch 0.15s infinite; }
 
 @keyframes flicker {
@@ -138,4 +141,36 @@ body.glitch { animation: glitch 0.15s infinite; }
 /* Mobile */
 @media (max-width: 480px) {
     #terminal { font-size: 12px; }
+}
+
+#loader{
+    position: fixed;
+    width:100%;
+    height: 100%;
+    background: black;
+    color: #00ffcc;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 9999;
+    font-family: monospace;
+}
+
+
+
+.spinner {
+    width: 60px;
+    height: 60px;
+    border: 5px solid #00ffcc;
+    border-top: 5px solid transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 15px;
+}
+
+@keyframes spin {
+    100% {
+        transform: rotate(360deg);
+    }
 }
